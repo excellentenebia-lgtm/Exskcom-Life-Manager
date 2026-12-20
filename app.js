@@ -82,3 +82,18 @@ const oldSave=save;save=function(){oldSave();drawPlacePins()};
 render();
 
 $('#sprintDay')?.addEventListener('change',render);
+
+/* Accessible, user-controlled motivational slideshow. */
+(()=>{
+ const root=document.getElementById('visionSlider');if(!root)return;
+ const slides=[...root.querySelectorAll('.vision-slide')],counter=document.getElementById('visionCount');
+ let active=0,timer=null;
+ const show=(n)=>{active=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('is-active',i===active));if(counter)counter.textContent=String(active+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0')};
+ const stop=()=>{if(timer)clearInterval(timer);timer=null};
+ const start=()=>{stop();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(active+1),6500)};
+ document.getElementById('visionPrev')?.addEventListener('click',()=>{show(active-1);start()});
+ document.getElementById('visionNext')?.addEventListener('click',()=>{show(active+1);start()});
+ root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+ show(0);start();
+})();
