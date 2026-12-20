@@ -45,3 +45,26 @@ if($('#leadTime'))$('#leadTime').value=localStorage.getItem('exskcom-lead')||'15
 if($('#checkins'))$('#checkins').checked=localStorage.getItem('exskcom-checkins')!=='0';
 
 render();
+
+
+/* Unified content sprint: one shared time budget across every active niche. */
+d.sprints ||= [];d.sprintFocus ||= {};
+function nextDayName(choice){if(choice!=='Tomorrow'&&choice!=='Today')return choice;let x=new Date();if(choice==='Tomorrow')x.setDate(x.getDate()+1);return x.toLocaleDateString('en-US',{weekday:'long'})}
+function clockPlus(start,mins){let [h,m]=start.split(':').map(Number),v=h*60+m+mins;return String(Math.floor(v/60)%24).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
+const sprintRender=render;
+render=function(){sprintRender();let dayKey=today(),focus=d.sprintFocus[dayKey]||{accounts:[],note:''};
+ if($('#sprintNiches'))$('#sprintNiches').innerHTML=d.accounts.map((a,i)=>'<label class="panel sprint-account"><input type="checkbox" data-sprint-account="'+i+'" '+(focus.accounts.includes(i)?'checked':'')+'><b>'+esc(a.name)+'</b><small>'+esc(a.platform)+' · '+esc(a.niche)+'</small></label>').join('')||'<p>Add an account above to select a niche.</p>';
+ if($('#sprintNote'))$('#sprintNote').value=focus.note||'';
+ if($('#sprintHistory'))$('#sprintHistory').innerHTML=d.sprints.slice().reverse().map((s,i)=>'<div class="row"><span><b>'+esc(s.day)+' · '+esc(s.start)+'–'+esc(s.end)+'</b><br>'+s.duration+' min · '+esc(s.accountNames.join(', '))+'</span><button data-del-sprint="'+(d.sprints.length-1-i)+'">Remove</button></div>').join('');
+ if($('#sprintSummary'))$('#sprintSummary').textContent='One shared block · '+($('#sprintDuration')?.value||150)+' minutes · '+(focus.accounts.length||d.accounts.length)+' selected account(s)';
+ if($('#accounts'))$('#accounts').innerHTML=d.accounts.map((a,i)=>'<div class="row account-row"><span><b>'+esc(a.name)+'</b><small>'+esc(a.niche)+' · '+esc(a.platform)+'</small><small>Content work is included in your shared sprint, not a separate time allowance.</small></span><label><input type="checkbox" data-sprint-account="'+i+'" '+(focus.accounts.includes(i)?'checked':'')+'> Include in sprint</label><button data-del-account="'+i+'">×</button></div>').join('');
+};
+function setFocusAccount(i,checked){let k=today();d.sprintFocus[k] ||= {accounts:[],note:''};let a=d.sprintFocus[k].accounts;a=a.filter(x=>x!==i);if(checked)a.push(i);d.sprintFocus[k].accounts=a;localStorage.setItem(KEY,JSON.stringify(d));render()}
+document.addEventListener('change',e=>{if(e.target.dataset.sprintAccount!==undefined)setFocusAccount(+e.target.dataset.sprintAccount,e.target.checked)});
+$('#sprintForm')?.addEventListener('submit',e=>{e.preventDefault();let start=$('#sprintStart').value,duration=Number($('#sprintDuration').value),dayChoice=$('#sprintDay').value,dayName=nextDayName(dayChoice),end=clockPlus(start,duration),focus=d.sprintFocus[today()]||{accounts:[],note:''};let accountIds=focus.accounts.length?focus.accounts:d.accounts.map((_,i)=>i);if(accountIds.length===0){toast('Add at least one account first.');return}let accountNames=accountIds.map(i=>d.accounts[i]?.name).filter(Boolean);if(!accountNames.length)return;let date=new Date();if(dayChoice==='Tomorrow')date.setDate(date.getDate()+1);let dateKey=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');if(dayChoice!=='Tomorrow'&&dayChoice!=='Today'){let diff=(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(dayName)-date.getDay()+7)%7;date.setDate(date.getDate()+diff);dateKey=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}if(dayChoice==='Today')dateKey=today();
+ if(d.sprints.some(s=>s.date===dateKey)){if(!confirm('A content sprint is already saved for this day. Replace it?'))return;d.sprints=d.sprints.filter(s=>s.date!==dateKey);d.blocks=d.blocks.filter(b=>!(b.sprint&&b.date===dateKey))}
+ let clash=d.blocks.some(b=>b.day===dayName&&b.time<end&&b.end>start);if(clash&&!confirm('This overlaps another custom activity. Save the content block anyway?'))return;
+ d.blocks.push({day:dayName,time:start,end,name:'CONTENT SPRINT · '+duration+' MIN · '+accountNames.join(', '),date:dateKey,sprint:true});d.sprints.push({date:dateKey,day:dayName,start,end,duration,accountNames});save();toast('Your single content block is saved. All selected niches fit inside it.')});
+$('#sprintNoteForm')?.addEventListener('submit',e=>{e.preventDefault();let k=today();d.sprintFocus[k] ||= {accounts:[],note:''};d.sprintFocus[k].note=$('#sprintNote').value;localStorage.setItem(KEY,JSON.stringify(d));toast('Niche focus note saved.')});
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.delSprint!==undefined){let s=d.sprints[+b.dataset.delSprint];d.blocks=d.blocks.filter(x=>!(x.sprint&&x.date===s.date));d.sprints.splice(+b.dataset.delSprint,1);save()}});
+
