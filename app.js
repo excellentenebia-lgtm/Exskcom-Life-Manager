@@ -68,6 +68,6 @@ $('#leadTime').value=localStorage.getItem('exskcom-lead')||'15';$('#leadTime').o
 $('#export').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='exskcom-life-manager-backup.json';a.click();URL.revokeObjectURL(url)};
 $('#import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x||typeof x!=='object')throw Error();data={...base,...x};save();toast('Backup imported.')}catch{toast('That backup file is not valid.')}e.target.value=''};
 $('#reset').onclick=()=>{if(confirm('Delete all Exskcom Life Manager data stored on this device?')){data={...base};save();toast('Local data reset.')}};
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator){const registerSW=()=>navigator.serviceWorker.register('./sw.js').catch(()=>{});if(document.readyState==='complete')registerSW();else window.addEventListener('load',registerSW,{once:true});}
 render();route();
 })();
