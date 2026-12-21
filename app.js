@@ -40,7 +40,7 @@ function render(){
 }
 function weekStart(){let d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function route(){let id=location.hash.slice(1)||'home';$$('.page').forEach(x=>x.classList.toggle('active',x.id===id));$$('nav a').forEach(x=>x.classList.toggle('active',x.hash==='#'+id));$('#sidebar').classList.remove('open')}
-$('#login').addEventListener('submit',e=>{e.preventDefault();if($('#password').value===PASS){sessionStorage.exskcomUnlocked='1';$('#lock').hidden=true;$('#app').hidden=false;render();route()}else $('#error').textContent='Incorrect password.'});
+
 if(sessionStorage.exskcomUnlocked){$('#lock').hidden=true;$('#app').hidden=false}
 $('#menu').onclick=()=>$('#sidebar').classList.toggle('open');window.addEventListener('hashchange',route);
 function bind(id,fn){$(id).addEventListener('submit',e=>{e.preventDefault();if(fn(e)===false)return;e.target.reset();save()})}
