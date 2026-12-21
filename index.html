@@ -19,4 +19,18 @@
 <section id="places" class="page"><p class="eyebrow">MOVE WITH PURPOSE</p><h1>Places & routes</h1><article class="panel"><p>Save places in Uyo or Oron. The Lite edition opens directions in Google Maps instead of loading a heavy interactive map.</p><form id="placeForm" class="form-grid"><label>Place<input id="placeName" required></label><label>Town<select id="placeTown"><option>Uyo</option><option>Oron</option></select></label><label class="wide">Reason / note<input id="placeReason"></label><button class="primary">Save place</button></form><div id="placeList"></div><div class="inline-form"><a class="secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Uyo+Akwa+Ibom">Open Uyo map ↗</a><a class="secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Oron+Akwa+Ibom">Open Oron map ↗</a></div></article></section>
 <section id="personal" class="page"><p class="eyebrow">LIFE OUTSIDE WORK</p><h1>Personal life</h1><div class="grid two"><article class="panel"><h2>Church & choir</h2><p>Wednesday choir · 6 PM<br>Thursday service · 5 PM<br>Saturday choir · 5 PM<br>Sunday church · 8 AM–1 PM</p></article><article class="panel"><h2>Rest & relationships</h2><p>Protect time for games, walks, rest and regular check-ins with friends abroad.</p></article></div><article class="panel"><h2>Daily life checklist</h2><div id="lifeChecks"></div></article></section>
 <section id="settings" class="page"><p class="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><article class="panel"><h2>Reminders</h2><p>Notifications work while this app is open. Notifications after the browser is fully closed need a push service and backend.</p><button id="enable" class="primary">Enable notifications</button><button id="testSound" class="secondary">Test sound</button><label class="setting-row">Reminder lead time<select id="leadTime"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></label><label class="setting-row">Check-in summaries<input id="checkins" type="checkbox" checked></label><p id="status" class="muted"></p></article><article class="panel"><h2>Data & privacy</h2><p>Your data is stored in this browser on this device. It does not automatically sync between phones.</p><button id="export" class="secondary">Export backup</button><label class="secondary file-label">Import backup<input id="import" type="file" accept="application/json"></label><button id="reset" class="danger">Reset local data</button></article></section>
-<footer>EXSKCOM LIFE MANAGER LITE · SMALL STEPS. REAL PROGRESS.</footer></main></div><div id="toast" role="status" aria-live="polite"></div><script src="app.js" defer></script></body></html>
+<footer>EXSKCOM LIFE MANAGER LITE · SMALL STEPS. REAL PROGRESS.</footer></main></div><div id="toast" role="status" aria-live="polite"></div><script>
+(()=>{'use strict';
+ const lock=document.getElementById('lock'),form=document.getElementById('login'),password=document.getElementById('password'),error=document.getElementById('error');
+ let started=false;
+ function start(){
+  if(started)return;started=true;
+  lock.hidden=true;document.getElementById('app').hidden=false;
+  const script=document.createElement('script');script.src='app.js';script.defer=true;
+  script.onerror=()=>{error.textContent='The dashboard could not load. Check your connection and refresh.';lock.hidden=false;document.getElementById('app').hidden=true;started=false;};
+  document.body.appendChild(script);
+ }
+ form.addEventListener('submit',event=>{event.preventDefault();if(password.value==='ExskcomLTD'){sessionStorage.exskcomUnlocked='1';start()}else error.textContent='Incorrect password.'});
+ if(sessionStorage.exskcomUnlocked==='1')start();
+})();
+</script></body></html>
