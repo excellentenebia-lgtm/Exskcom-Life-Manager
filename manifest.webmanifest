@@ -1,1 +1,1 @@
-{"name":"Exskcom Life Manager","short_name":"Exskcom","start_url":"./","scope":"./","display":"standalone","background_color":"#10080c","theme_color":"#16070d","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{"name":"Exskcom Life Manager Lite","short_name":"Exskcom Lite","start_url":"./","scope":"./","display":"standalone","background_color":"#090609","theme_color":"#190711","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
