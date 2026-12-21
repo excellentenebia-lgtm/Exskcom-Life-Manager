@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],KEY
 const base={tasks:[],projects:[],accounts:[],posts:[],sprints:[],bizItems:[],learningLog:[],ideas:[],prices:[],expenses:[],places:[],blocks:[],lifeChecks:{}};
 let data;try{data={...base,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{data={...base}}
 for(const k of Object.keys(base))if(!Array.isArray(data[k])&&k!=='lifeChecks')data[k]=[];
-data.lifeChecks ||= {};
+data.lifeChecks ||= {};data.sprints=data.sprints.map(x=>({...x,accounts:x.accounts||x.accountNames||[]}));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const day=()=>new Date().toLocaleDateString('en-US',{weekday:'long'});
